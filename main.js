@@ -10,6 +10,7 @@ let num1 = null;
 let num2 = null;
 let displayNum = "0";
 let operation = "";
+let isResult = false;
 
 const format = () => {
     if (displayNum.length > 10) {
@@ -28,6 +29,7 @@ const clear = () => {
     num2 = null;
     displayNum = "0";
     operation = "";
+    isResult = false;
     showNumber();
 };
 
@@ -39,6 +41,9 @@ const deleteChar = () => {
 };
 
 const getChar = (char) => {
+    if (isResult) {
+        clear();
+    }
     if (displayNum === "0" || displayNum === "Undefined") {
         char.textContent === "."
             ? (displayNum = `0${char.textContent}`)
@@ -65,14 +70,29 @@ const compute = (num1, num2, operation) => {
 const calculate = () => {
     if (num1 === null && num2 === null && operation === "") {
         return;
+    } else if (num1 !== null && operation !== "" && num2 !== null) {
+        if (displayNum === "Undefined") {
+            clear();
+            return;
+        }
+        num1 = num2;
+        num2 = parseFloat(displayNum);
+        displayNum = compute(num1, num2, operation).toString();
+        showNumber();
     } else {
         num2 = parseFloat(displayNum);
         if (operation === "divide" && num2 === 0) {
             displayNum = "Undefined";
-            showNumber();
+            mainDisplay.textContent = displayNum;
+            return;
         }
+        isResult = true;
+        num2 = parseFloat(displayNum);
         displayNum = compute(num1, num2, operation).toString();
         showNumber();
+        num1 = parseFloat(displayNum);
+        num2 = null;
+        operation = "";
     }
 };
 
@@ -84,6 +104,10 @@ const operate = (operator) => {
         (displayNum === "Undefined" || displayNum === "0")
     ) {
         if (operator.getAttribute("data-action") === "subtract") {
+            if (isResult) {
+                clear();
+            }
+
             displayNum = "-";
             showNumber();
         } else {
@@ -95,8 +119,10 @@ const operate = (operator) => {
         num1 = parseFloat(displayNum);
         operation = operator.getAttribute("data-action");
     } else if (
-        (num1 !== null && operation !== "" && displayNum === "0") ||
-        displayNum === "0."
+        (num1 !== null &&
+            operation !== "" &&
+            (displayNum === "0" || displayNum === "0.")) ||
+        (num1 !== null && num2 === null && operation === "")
     ) {
         operation = operator.getAttribute("data-action");
     } else if (num1 !== null && operation !== "" && displayNum !== "0") {
@@ -104,12 +130,14 @@ const operate = (operator) => {
         displayNum = compute(num1, num2, operation).toString();
         showNumber();
         num1 = parseFloat(displayNum);
+        num2 = null;
         operation = operator.getAttribute("data-action");
     }
 };
 
 operatorBtns.forEach((operator) => {
     operator.addEventListener("click", () => {
+        isResult = false;
         operate(operator);
         if (num1 === null) {
             num1 = parseFloat(displayNum);
