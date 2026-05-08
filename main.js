@@ -30,20 +30,29 @@ const deleteChar = () => {
     showNumber();
 };
 
-const getDigit = (digit) => {
-    displayNum === "0"
-        ? (displayNum = digit.textContent)
-        : (displayNum += digit.textContent);
+const getChar = (digit) => {
+    if (displayNum === "0") {
+        digit.textContent === "."
+            ? (displayNum = `0${digit.textContent}`)
+            : (displayNum = digit.textContent);
+    } else {
+        displayNum += digit.textContent;
+    }
     showNumber();
 };
 
 digitBtns.forEach((digit) => {
     digit.addEventListener("click", () => {
-        getDigit(digit);
+        getChar(digit);
     });
 });
 
 clearBtn.addEventListener("click", clear);
 deleteBtn.addEventListener("click", deleteChar);
+decimalBtn.addEventListener("click", () => {
+    if (!displayNum.includes(".")) {
+        getChar(decimalBtn);
+    }
+});
 
 showNumber();
