@@ -15,6 +15,14 @@ const showNumber = () => {
     mainDisplay.textContent = displayNum;
 };
 
+const clear = () => {
+    num1 = null;
+    num2 = null;
+    displayNum = "0";
+    operation = "";
+    showNumber();
+};
+
 const getDigit = (digit) => {
     displayNum === "0"
         ? (displayNum = digit.textContent)
@@ -27,5 +35,7 @@ digitBtns.forEach((digit) => {
         getDigit(digit);
     });
 });
+
+clearBtn.addEventListener("click", clear);
 
 showNumber();
