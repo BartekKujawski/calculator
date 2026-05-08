@@ -62,6 +62,20 @@ const operate = (num1, num2, operation) => {
     }
 };
 
+operatorBtns.forEach((operator) => {
+    operator.addEventListener("click", () => {
+        operation = operator.getAttribute("data-action");
+        if (num1 === null) {
+            num1 = parseFloat(displayNum);
+            displayNum = "0";
+        } else {
+            num2 = parseFloat(displayNum);
+            displayNum = "0";
+        }
+        console.log(num1, num2, operation);
+    });
+});
+
 digitBtns.forEach((digit) => {
     digit.addEventListener("click", () => {
         getChar(digit);
