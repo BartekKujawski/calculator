@@ -49,7 +49,7 @@ const getChar = (char) => {
     showNumber();
 };
 
-const operate = (num1, num2, operation) => {
+const compute = (num1, num2, operation) => {
     switch (operation) {
         case "add":
             return num1 + num2;
@@ -64,9 +64,9 @@ const operate = (num1, num2, operation) => {
 
 operatorBtns.forEach((operator) => {
     operator.addEventListener("click", () => {
-        operation = operator.getAttribute("data-action");
         if (num1 === null) {
             num1 = parseFloat(displayNum);
+            operation = operator.getAttribute("data-action");
             displayNum = "0";
         } else {
             num2 = parseFloat(displayNum);
