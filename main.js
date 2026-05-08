@@ -39,7 +39,7 @@ const deleteChar = () => {
 };
 
 const getChar = (char) => {
-    if (displayNum === "0") {
+    if (displayNum === "0" || displayNum === "Undefined") {
         char.textContent === "."
             ? (displayNum = `0${char.textContent}`)
             : (displayNum = char.textContent);
@@ -62,6 +62,21 @@ const compute = (num1, num2, operation) => {
     }
 };
 
+const calculate = () => {
+    if (num1 === null && num2 === null && operation === "") {
+        return;
+    } else {
+        num2 = parseFloat(displayNum);
+        if (operation === "divide" && num2 === 0) {
+            displayNum = "Undefined";
+            showNumber();
+        }
+        displayNum = compute(num1, num2, operation).toString();
+        showNumber();
+    }
+    console.log(displayNum);
+};
+
 operatorBtns.forEach((operator) => {
     operator.addEventListener("click", () => {
         if (num1 === null) {
@@ -72,7 +87,6 @@ operatorBtns.forEach((operator) => {
             num2 = parseFloat(displayNum);
             displayNum = "0";
         }
-        console.log(num1, num2, operation);
     });
 });
 
@@ -89,5 +103,7 @@ decimalBtn.addEventListener("click", () => {
         getChar(decimalBtn);
     }
 });
+
+calculateBtn.addEventListener("click", calculate);
 
 showNumber();
