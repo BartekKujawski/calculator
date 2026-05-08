@@ -23,6 +23,13 @@ const clear = () => {
     showNumber();
 };
 
+const deleteChar = () => {
+    displayNum.length === 1
+        ? (displayNum = "0")
+        : (displayNum = displayNum.slice(0, -1));
+    showNumber();
+};
+
 const getDigit = (digit) => {
     displayNum === "0"
         ? (displayNum = digit.textContent)
@@ -37,5 +44,6 @@ digitBtns.forEach((digit) => {
 });
 
 clearBtn.addEventListener("click", clear);
+deleteBtn.addEventListener("click", deleteChar);
 
 showNumber();
