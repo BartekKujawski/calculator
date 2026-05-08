@@ -10,3 +10,9 @@ let num1 = null;
 let num2 = null;
 let displayNum = "0";
 let operation = "";
+
+const showNumber = () => {
+    mainDisplay.textContent = displayNum;
+};
+
+showNumber();
