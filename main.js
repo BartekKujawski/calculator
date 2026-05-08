@@ -11,7 +11,15 @@ let num2 = null;
 let displayNum = "0";
 let operation = "";
 
+const format = () => {
+    if (displayNum.length > 10) {
+        return parseFloat(displayNum).toPrecision(6);
+    }
+    return displayNum;
+};
+
 const showNumber = () => {
+    displayNum = format();
     mainDisplay.textContent = displayNum;
 };
 
@@ -30,13 +38,13 @@ const deleteChar = () => {
     showNumber();
 };
 
-const getChar = (digit) => {
+const getChar = (char) => {
     if (displayNum === "0") {
-        digit.textContent === "."
-            ? (displayNum = `0${digit.textContent}`)
-            : (displayNum = digit.textContent);
+        char.textContent === "."
+            ? (displayNum = `0${char.textContent}`)
+            : (displayNum = char.textContent);
     } else {
-        displayNum += digit.textContent;
+        displayNum += char.textContent;
     }
     showNumber();
 };
