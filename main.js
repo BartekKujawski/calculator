@@ -6,3 +6,7 @@ const decimalBtn = document.querySelector(".decimal");
 const clearBtn = document.querySelector(".clear");
 const deleteBtn = document.querySelector(".delete");
 const calculateBtn = document.querySelector(".equal");
+let num1 = null;
+let num2 = null;
+let displayNum = "0";
+let operation = "";
