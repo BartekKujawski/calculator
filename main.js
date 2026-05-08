@@ -74,11 +74,43 @@ const calculate = () => {
         displayNum = compute(num1, num2, operation).toString();
         showNumber();
     }
-    console.log(displayNum);
+};
+
+const operate = (operator) => {
+    if (
+        num1 === null &&
+        num2 === null &&
+        operation === "" &&
+        (displayNum === "Undefined" || displayNum === "0")
+    ) {
+        if (operator.getAttribute("data-action") === "subtract") {
+            displayNum = "-";
+            showNumber();
+        } else {
+            num1 = parseFloat(displayNum);
+            operation = operator.getAttribute("data-action");
+        }
+    }
+    if (displayNum === "Undefined" || displayNum === "0") {
+        num1 = parseFloat(displayNum);
+        operation = operator.getAttribute("data-action");
+    } else if (
+        (num1 !== null && operation !== "" && displayNum === "0") ||
+        displayNum === "0."
+    ) {
+        operation = operator.getAttribute("data-action");
+    } else if (num1 !== null && operation !== "" && displayNum !== "0") {
+        num2 = parseFloat(displayNum);
+        displayNum = compute(num1, num2, operation).toString();
+        showNumber();
+        num1 = parseFloat(displayNum);
+        operation = operator.getAttribute("data-action");
+    }
 };
 
 operatorBtns.forEach((operator) => {
     operator.addEventListener("click", () => {
+        operate(operator);
         if (num1 === null) {
             num1 = parseFloat(displayNum);
             operation = operator.getAttribute("data-action");
