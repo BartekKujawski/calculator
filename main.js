@@ -11,6 +11,7 @@ let num2 = null;
 let displayNum = "0";
 let operation = "";
 let isResult = false;
+let op = "";
 
 const format = () => {
     if (displayNum.length > 10) {
@@ -25,21 +26,6 @@ const showNumber = () => {
 };
 
 const showSecondary = () => {
-    let op = "";
-    switch (operation) {
-        case "add":
-            op = "+";
-            break;
-        case "subtract":
-            op = "-";
-            break;
-        case "multiply":
-            op = "×";
-            break;
-        case "divide":
-            op = "÷";
-            break;
-    }
     if (num1 === null && operation === "" && num2 === null) {
         secondaryDisplay.textContent = "";
     } else if (num1 !== null && operation !== "" && num2 !== null) {
@@ -82,12 +68,16 @@ const getChar = (char) => {
 const compute = (num1, num2, operation) => {
     switch (operation) {
         case "add":
+            op = "+";
             return num1 + num2;
         case "subtract":
+            op = "-";
             return num1 - num2;
         case "multiply":
+            op = "×";
             return num1 * num2;
         case "divide":
+            op = "÷";
             return num1 / num2;
     }
 };
@@ -192,6 +182,45 @@ decimalBtn.addEventListener("click", () => {
     }
 });
 
-calculateBtn.addEventListener("click", calculate)
+calculateBtn.addEventListener("click", calculate);
+
+// document.addEventListener("keydown", (e) => {
+//     switch (e.key) {
+//         case "0":
+//         case "1":
+//         case "2":
+//         case "3":
+//         case "4":
+//         case "5":
+//         case "6":
+//         case "7":
+//         case "8":
+//         case "9":
+//             appendNumber(e.key); // poprawić
+//             break;
+//         case "+":
+//         case "-":
+//         case "*":
+//             setOperator(e.key); // poprawić
+//             break;
+//         case "/":
+//             e.preventDefault();
+//             setOperator("/"); // poprawić
+//             break;
+//         case ".":
+//             getChar(decimalBtn);
+//             break;
+//         case "Enter":
+//         case "=":
+//             calculate();
+//             break;
+//         case "Backspace":
+//             deleteChar();
+//             break;
+//         case "Escape":
+//             clear();
+//             break;
+//     }
+// });
 
 showNumber();
