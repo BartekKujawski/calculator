@@ -40,6 +40,7 @@ const clear = () => {
     num2 = null;
     displayNum = "0";
     operation = "";
+    op = "";
     isResult = false;
     showNumber();
     showSecondary();
@@ -231,3 +232,4 @@ document.addEventListener("keydown", (e) => {
 });
 
 showNumber();
+showSecondary();
