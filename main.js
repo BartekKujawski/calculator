@@ -24,6 +24,31 @@ const showNumber = () => {
     mainDisplay.textContent = displayNum;
 };
 
+const showSecondary = () => {
+    let op = "";
+    switch (operation) {
+        case "add":
+            op = "+";
+            break;
+        case "subtract":
+            op = "-";
+            break;
+        case "multiply":
+            op = "×";
+            break;
+        case "divide":
+            op = "÷";
+            break;
+    }
+    if (num1 === null && operation === "" && num2 === null) {
+        secondaryDisplay.textContent = "";
+    } else if (num1 !== null && operation !== "" && num2 !== null) {
+        secondaryDisplay.textContent = `${num1} ${op} ${num2} =`;
+    } else if (num1 !== null && operation !== "") {
+        secondaryDisplay.textContent = `${num1} ${op}`;
+    }
+};
+
 const clear = () => {
     num1 = null;
     num2 = null;
@@ -79,6 +104,7 @@ const calculate = () => {
         num2 = parseFloat(displayNum);
         displayNum = compute(num1, num2, operation).toString();
         showNumber();
+        showSecondary();
     } else {
         num2 = parseFloat(displayNum);
         if (operation === "divide" && num2 === 0) {
@@ -90,6 +116,7 @@ const calculate = () => {
         num2 = parseFloat(displayNum);
         displayNum = compute(num1, num2, operation).toString();
         showNumber();
+        showSecondary();
         num1 = parseFloat(displayNum);
         num2 = null;
         operation = "";
@@ -129,6 +156,7 @@ const operate = (operator) => {
         num2 = parseFloat(displayNum);
         displayNum = compute(num1, num2, operation).toString();
         showNumber();
+        showSecondary();
         num1 = parseFloat(displayNum);
         num2 = null;
         operation = operator.getAttribute("data-action");
@@ -164,6 +192,6 @@ decimalBtn.addEventListener("click", () => {
     }
 });
 
-calculateBtn.addEventListener("click", calculate);
+calculateBtn.addEventListener("click", calculate)
 
 showNumber();
