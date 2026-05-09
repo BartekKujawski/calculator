@@ -42,6 +42,7 @@ const clear = () => {
     operation = "";
     isResult = false;
     showNumber();
+    showSecondary();
 };
 
 const deleteChar = () => {
@@ -56,11 +57,9 @@ const getChar = (char) => {
         clear();
     }
     if (displayNum === "0" || displayNum === "Undefined") {
-        char.textContent === "."
-            ? (displayNum = `0${char.textContent}`)
-            : (displayNum = char.textContent);
+        char === "." ? (displayNum = `0${char}`) : (displayNum = char);
     } else {
-        displayNum += char.textContent;
+        displayNum += char;
     }
     showNumber();
 };
@@ -120,7 +119,7 @@ const operate = (operator) => {
         operation === "" &&
         (displayNum === "Undefined" || displayNum === "0")
     ) {
-        if (operator.getAttribute("data-action") === "subtract") {
+        if (operator === "subtract") {
             if (isResult) {
                 clear();
             }
@@ -129,19 +128,19 @@ const operate = (operator) => {
             showNumber();
         } else {
             num1 = parseFloat(displayNum);
-            operation = operator.getAttribute("data-action");
+            operation = operator;
         }
     }
     if (displayNum === "Undefined" || displayNum === "0") {
         num1 = parseFloat(displayNum);
-        operation = operator.getAttribute("data-action");
+        operation = operator;
     } else if (
         (num1 !== null &&
             operation !== "" &&
             (displayNum === "0" || displayNum === "0.")) ||
         (num1 !== null && num2 === null && operation === "")
     ) {
-        operation = operator.getAttribute("data-action");
+        operation = operator;
     } else if (num1 !== null && operation !== "" && displayNum !== "0") {
         num2 = parseFloat(displayNum);
         displayNum = compute(num1, num2, operation).toString();
@@ -149,28 +148,32 @@ const operate = (operator) => {
         showSecondary();
         num1 = parseFloat(displayNum);
         num2 = null;
-        operation = operator.getAttribute("data-action");
+        operation = operator;
+    }
+};
+
+const handleOperation = (operator) => {
+    isResult = false;
+    operate(operator);
+    if (num1 === null) {
+        num1 = parseFloat(displayNum);
+        operation = operator;
+        displayNum = "0";
+    } else {
+        num2 = parseFloat(displayNum);
+        displayNum = "0";
     }
 };
 
 operatorBtns.forEach((operator) => {
     operator.addEventListener("click", () => {
-        isResult = false;
-        operate(operator);
-        if (num1 === null) {
-            num1 = parseFloat(displayNum);
-            operation = operator.getAttribute("data-action");
-            displayNum = "0";
-        } else {
-            num2 = parseFloat(displayNum);
-            displayNum = "0";
-        }
+        handleOperation(operator.getAttribute("data-action"));
     });
 });
 
 digitBtns.forEach((digit) => {
     digit.addEventListener("click", () => {
-        getChar(digit);
+        getChar(digit.textContent);
     });
 });
 
@@ -178,49 +181,53 @@ clearBtn.addEventListener("click", clear);
 deleteBtn.addEventListener("click", deleteChar);
 decimalBtn.addEventListener("click", () => {
     if (!displayNum.includes(".")) {
-        getChar(decimalBtn);
+        getChar(".");
     }
 });
 
 calculateBtn.addEventListener("click", calculate);
 
-// document.addEventListener("keydown", (e) => {
-//     switch (e.key) {
-//         case "0":
-//         case "1":
-//         case "2":
-//         case "3":
-//         case "4":
-//         case "5":
-//         case "6":
-//         case "7":
-//         case "8":
-//         case "9":
-//             appendNumber(e.key); // poprawić
-//             break;
-//         case "+":
-//         case "-":
-//         case "*":
-//             setOperator(e.key); // poprawić
-//             break;
-//         case "/":
-//             e.preventDefault();
-//             setOperator("/"); // poprawić
-//             break;
-//         case ".":
-//             getChar(decimalBtn);
-//             break;
-//         case "Enter":
-//         case "=":
-//             calculate();
-//             break;
-//         case "Backspace":
-//             deleteChar();
-//             break;
-//         case "Escape":
-//             clear();
-//             break;
-//     }
-// });
+document.addEventListener("keydown", (e) => {
+    switch (e.key) {
+        case "0":
+        case "1":
+        case "2":
+        case "3":
+        case "4":
+        case "5":
+        case "6":
+        case "7":
+        case "8":
+        case "9":
+            getChar(e.key);
+            break;
+        case "+":
+        case "-":
+        case "*":
+        case "/":
+            e.preventDefault();
+            const operatorMap = {
+                "+": "add",
+                "-": "subtract",
+                "*": "multiply",
+                "/": "divide",
+            };
+            handleOperation(operatorMap[e.key]);
+            break;
+        case ".":
+            getChar(".");
+            break;
+        case "Enter":
+        case "=":
+            calculate();
+            break;
+        case "Backspace":
+            deleteChar();
+            break;
+        case "Escape":
+            clear();
+            break;
+    }
+});
 
 showNumber();
