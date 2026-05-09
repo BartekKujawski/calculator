@@ -6,230 +6,177 @@ const decimalBtn = document.querySelector(".decimal");
 const clearBtn = document.querySelector(".clear");
 const deleteBtn = document.querySelector(".delete");
 const calculateBtn = document.querySelector(".equal");
-let num1 = null;
-let num2 = null;
-let displayNum = "0";
-let operation = "";
-let isResult = false;
-let op = "";
+let firstNumber = null;
+let operator = null;
+let displayValue = "0";
+let waitingForSecond = false;
+let justCalculated = false;
 
-const format = () => {
-    if (displayNum.length > 10) {
-        return parseFloat(displayNum).toPrecision(6);
+const getOperatorSymbol = (op) => {
+    if (op === "add") return "+";
+    if (op === "subtract") return "-";
+    if (op === "multiply") return "×";
+    if (op === "divide") return "÷";
+    return "";
+};
+
+const formatNumber = (numStr) => {
+    if (numStr.length > 10) {
+        return parseFloat(numStr).toPrecision(6);
     }
-    return displayNum;
+    return numStr;
 };
 
-const showNumber = () => {
-    displayNum = format();
-    mainDisplay.textContent = displayNum;
-};
+const updateDisplays = () => {
+    mainDisplay.textContent = formatNumber(displayValue);
 
-const showSecondary = () => {
-    if (num1 === null && operation === "" && num2 === null) {
+    if (firstNumber !== null && operator !== null && !waitingForSecond) {
+        secondaryDisplay.textContent = `${firstNumber} ${getOperatorSymbol(operator)} ${displayValue} =`;
+    } else if (firstNumber !== null && operator !== null) {
+        secondaryDisplay.textContent = `${firstNumber} ${getOperatorSymbol(operator)}`;
+    } else {
         secondaryDisplay.textContent = "";
-    } else if (num1 !== null && operation !== "" && num2 !== null) {
-        secondaryDisplay.textContent = `${num1} ${op} ${num2} =`;
-    } else if (num1 !== null && operation !== "") {
-        secondaryDisplay.textContent = `${num1} ${op}`;
     }
 };
 
-const clear = () => {
-    num1 = null;
-    num2 = null;
-    displayNum = "0";
-    operation = "";
-    op = "";
-    isResult = false;
-    showNumber();
-    showSecondary();
+const clearAll = () => {
+    firstNumber = null;
+    operator = null;
+    displayValue = "0";
+    waitingForSecond = false;
+    justCalculated = false;
+    updateDisplays();
 };
 
 const deleteChar = () => {
-    displayNum.length === 1
-        ? (displayNum = "0")
-        : (displayNum = displayNum.slice(0, -1));
-    showNumber();
+    if (waitingForSecond || displayValue === "Undefined") return;
+    displayValue = displayValue.length === 1 ? "0" : displayValue.slice(0, -1);
+    updateDisplays();
 };
 
-const getChar = (char) => {
-    if (isResult) {
-        clear();
+const inputDigit = (digit) => {
+    if (justCalculated) {
+        clearAll();
     }
-    if (displayNum === "0" || displayNum === "Undefined") {
-        char === "." ? (displayNum = `0${char}`) : (displayNum = char);
+    if (waitingForSecond) {
+        displayValue = digit === "." ? `0${digit}` : digit;
+        waitingForSecond = false;
+        updateDisplays();
+        return;
+    }
+    if (displayValue === "0" || displayValue === "Undefined") {
+        displayValue = digit === "." ? `0${digit}` : digit;
     } else {
-        displayNum += char;
+        displayValue +=
+            !displayValue.includes(".") && digit === "." ? "." : digit;
     }
-    showNumber();
+    updateDisplays();
 };
 
-const compute = (num1, num2, operation) => {
-    switch (operation) {
-        case "add":
-            op = "+";
-            return num1 + num2;
-        case "subtract":
-            op = "-";
-            return num1 - num2;
-        case "multiply":
-            op = "×";
-            return num1 * num2;
-        case "divide":
-            op = "÷";
-            return num1 / num2;
+const compute = (a, b, op) => {
+    if (op === "add") return a + b;
+    if (op === "subtract") return a - b;
+    if (op === "multiply") return a * b;
+    if (op === "divide") {
+        if (b === 0) return null;
+        return a / b;
     }
+};
+
+const chooseOperator = (newOperator) => {
+    if (displayValue === "Undefined") return;
+
+    if (firstNumber !== null && operator !== null && !waitingForSecond) {
+        const secondNumber = parseFloat(displayValue);
+        const result = compute(firstNumber, secondNumber, operator);
+
+        if (result === null) {
+            displayValue = "Undefined";
+            firstNumber = null;
+            operator = null;
+            updateDisplays();
+            return;
+        }
+
+        displayValue = result.toString();
+        firstNumber = result;
+    } else {
+        firstNumber = parseFloat(displayValue);
+    }
+
+    operator = newOperator;
+    waitingForSecond = true;
+    justCalculated = false;
+    updateDisplays();
 };
 
 const calculate = () => {
-    if (num1 === null && num2 === null && operation === "") {
+    if (firstNumber === null || operator === null || waitingForSecond) return;
+    if (displayValue === "Undefined") return;
+
+    const secondNumber = parseFloat(displayValue);
+    const result = compute(firstNumber, secondNumber, operator);
+
+    if (result === null) {
+        displayValue = "Undefined";
+        secondaryDisplay.textContent = "";
+        firstNumber = null;
+        operator = null;
+        mainDisplay.textContent = displayValue;
         return;
-    } else if (num1 !== null && operation !== "" && num2 !== null) {
-        if (displayNum === "Undefined") {
-            clear();
-            return;
-        }
-        num1 = num2;
-        num2 = parseFloat(displayNum);
-        displayNum = compute(num1, num2, operation).toString();
-        showNumber();
-        showSecondary();
-    } else {
-        num2 = parseFloat(displayNum);
-        if (operation === "divide" && num2 === 0) {
-            displayNum = "Undefined";
-            mainDisplay.textContent = displayNum;
-            return;
-        }
-        isResult = true;
-        num2 = parseFloat(displayNum);
-        displayNum = compute(num1, num2, operation).toString();
-        showNumber();
-        showSecondary();
-        num1 = parseFloat(displayNum);
-        num2 = null;
-        operation = "";
     }
+
+    secondaryDisplay.textContent = `${firstNumber} ${getOperatorSymbol(operator)} ${secondNumber} =`;
+    displayValue = result.toString();
+    firstNumber = result;
+    operator = null;
+    justCalculated = true;
+    mainDisplay.textContent = formatNumber(displayValue);
 };
 
-const operate = (operator) => {
-    if (
-        num1 === null &&
-        num2 === null &&
-        operation === "" &&
-        (displayNum === "Undefined" || displayNum === "0")
-    ) {
-        if (operator === "subtract") {
-            if (isResult) {
-                clear();
-            }
-
-            displayNum = "-";
-            showNumber();
-        } else {
-            num1 = parseFloat(displayNum);
-            operation = operator;
-        }
-    }
-    if (displayNum === "Undefined" || displayNum === "0") {
-        num1 = parseFloat(displayNum);
-        operation = operator;
-    } else if (
-        (num1 !== null &&
-            operation !== "" &&
-            (displayNum === "0" || displayNum === "0.")) ||
-        (num1 !== null && num2 === null && operation === "")
-    ) {
-        operation = operator;
-    } else if (num1 !== null && operation !== "" && displayNum !== "0") {
-        num2 = parseFloat(displayNum);
-        displayNum = compute(num1, num2, operation).toString();
-        showNumber();
-        showSecondary();
-        num1 = parseFloat(displayNum);
-        num2 = null;
-        operation = operator;
-    }
-};
-
-const handleOperation = (operator) => {
-    isResult = false;
-    operate(operator);
-    if (num1 === null) {
-        num1 = parseFloat(displayNum);
-        operation = operator;
-        displayNum = "0";
-    } else {
-        num2 = parseFloat(displayNum);
-        displayNum = "0";
-    }
-};
-
-operatorBtns.forEach((operator) => {
-    operator.addEventListener("click", () => {
-        handleOperation(operator.getAttribute("data-action"));
+operatorBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        chooseOperator(btn.getAttribute("data-action"));
     });
 });
 
-digitBtns.forEach((digit) => {
-    digit.addEventListener("click", () => {
-        getChar(digit.textContent);
+digitBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        inputDigit(btn.textContent);
     });
 });
 
-clearBtn.addEventListener("click", clear);
-deleteBtn.addEventListener("click", deleteChar);
 decimalBtn.addEventListener("click", () => {
-    if (!displayNum.includes(".")) {
-        getChar(".");
-    }
+    inputDigit(".");
 });
 
+clearBtn.addEventListener("click", clearAll);
+deleteBtn.addEventListener("click", deleteChar);
 calculateBtn.addEventListener("click", calculate);
 
+const keyToOperator = {
+    "+": "add",
+    "-": "subtract",
+    "*": "multiply",
+    "/": "divide",
+};
+
 document.addEventListener("keydown", (e) => {
-    switch (e.key) {
-        case "0":
-        case "1":
-        case "2":
-        case "3":
-        case "4":
-        case "5":
-        case "6":
-        case "7":
-        case "8":
-        case "9":
-            getChar(e.key);
-            break;
-        case "+":
-        case "-":
-        case "*":
-        case "/":
-            e.preventDefault();
-            const operatorMap = {
-                "+": "add",
-                "-": "subtract",
-                "*": "multiply",
-                "/": "divide",
-            };
-            handleOperation(operatorMap[e.key]);
-            break;
-        case ".":
-            getChar(".");
-            break;
-        case "Enter":
-        case "=":
-            calculate();
-            break;
-        case "Backspace":
-            deleteChar();
-            break;
-        case "Escape":
-            clear();
-            break;
+    if (e.key >= "0" && e.key <= "9") {
+        inputDigit(e.key);
+    } else if (e.key in keyToOperator) {
+        e.preventDefault();
+        chooseOperator(keyToOperator[e.key]);
+    } else if (e.key === ".") {
+        inputDigit(".");
+    } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculate();
+    } else if (e.key === "Backspace") {
+        deleteChar();
+    } else if (e.key === "Escape") {
+        clearAll();
     }
 });
 
-showNumber();
-showSecondary();
+updateDisplays();
